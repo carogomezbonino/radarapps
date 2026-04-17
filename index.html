@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar de Herramientas Digitales Educativas</title>
+  <style>
+    :root{
+      --azul:#155B7C; --turq:#33B4D1; --naranja:#F06A22; --verde:#63BE8A; --magenta:#C957A5;
+      --gris:#5F5F5F; --fondo:#f6fbfd; --card:#ffffff; --texto:#20313a; --muted:#5c6e76; --borde:#d7e8ef;
+      --sombra:0 12px 30px rgba(21,91,124,.10); --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; font-family: "Segoe UI", Arial, sans-serif; color:var(--texto);
+      background:linear-gradient(180deg,#f8fcfe 0%,#eef8fb 100%);
+    }
+    .topbar{
+      position:sticky; top:0; z-index:50; backdrop-filter: blur(10px);
+      background:rgba(248,252,254,.9); border-bottom:1px solid rgba(21,91,124,.08);
+    }
+    .topbar-inner{max-width:1400px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:18px; padding:14px 20px;}
+    .brand{display:flex; align-items:center; gap:14px;}
+    .brand-badge{width:52px; height:52px; border-radius:16px; background:linear-gradient(135deg,var(--azul),var(--turq)); box-shadow:var(--sombra); display:grid; place-items:center; color:white; font-size:24px;}
+    .brand h1{margin:0; font-size:1.18rem; line-height:1.15}
+    .brand p{margin:4px 0 0; color:var(--muted); font-size:.92rem}
+    .nav{display:flex; flex-wrap:wrap; gap:10px}
+    .nav a{padding:10px 14px; border-radius:999px; background:white; border:1px solid var(--borde); color:var(--azul); text-decoration:none; font-weight:600; font-size:.92rem}
+    .hero{max-width:1400px; margin:0 auto; padding:34px 20px 18px;}
+    .hero-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:20px; align-items:stretch}
+    .hero-card,.summary-card,.panel,.modal-content,.section-card,.sticky-card{background:var(--card); border:1px solid var(--borde); border-radius:var(--radius); box-shadow:var(--sombra)}
+    .hero-card{padding:28px; background:
+      radial-gradient(circle at top right, rgba(51,180,209,.18), transparent 28%),
+      radial-gradient(circle at left bottom, rgba(240,106,34,.14), transparent 25%),
+      white;}
+    .eyebrow{display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:#edf8fc; color:var(--azul); font-weight:700; font-size:.82rem; letter-spacing:.02em}
+    .hero h2{font-size:clamp(1.8rem,3vw,3.25rem); line-height:1.04; margin:16px 0 14px}
+    .hero p{font-size:1.04rem; line-height:1.62; color:#41555d}
+    .hero-actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:20px}
+    .btn{border:0; cursor:pointer; padding:13px 18px; border-radius:14px; font-weight:700; font-size:.96rem; transition:.2s transform,.2s box-shadow,.2s background; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px}
+    .btn:hover{transform:translateY(-2px); box-shadow:0 10px 25px rgba(0,0,0,.08)}
+    .btn-primary{background:linear-gradient(135deg,var(--azul),var(--turq)); color:white}
+    .btn-secondary{background:white; color:var(--azul); border:1px solid var(--borde)}
+    .summary-card{padding:24px; display:grid; grid-template-columns:repeat(2,1fr); gap:14px}
+    .mini-stat{padding:18px; border-radius:18px; background:#fbfeff; border:1px solid var(--borde)}
+    .mini-stat strong{display:block; font-size:1.6rem; color:var(--azul)}
+    .mini-stat span{color:var(--muted); font-size:.93rem; line-height:1.4}
+    .main{max-width:1400px; margin:0 auto; padding:6px 20px 46px;}
+    .grid-main{display:grid; grid-template-columns:350px 1fr; gap:20px; align-items:start}
+    .sticky-card{position:sticky; top:86px; padding:20px}
+    .sticky-card h3,.section-card h3{margin:0 0 12px; font-size:1.12rem}
+    .control-group{margin-bottom:16px}
+    label{display:block; margin-bottom:8px; font-weight:700; color:#334b55; font-size:.95rem}
+    select, input[type="text"], textarea{width:100%; padding:12px 13px; border-radius:14px; border:1px solid #cfe3ea; background:#fff; color:var(--texto); font-size:.96rem}
+    .chips{display:flex; flex-wrap:wrap; gap:8px}
+    .chip{border:1px solid var(--borde); background:#fff; color:var(--azul); padding:8px 12px; border-radius:999px; cursor:pointer; font-size:.88rem; font-weight:700}
+    .chip.active{background:var(--azul); color:#fff; border-color:var(--azul)}
+    .section-card{padding:22px; margin-bottom:20px}
+    .section-head{display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap; margin-bottom:16px}
+    .section-head p{margin:5px 0 0; color:var(--muted); max-width:740px; line-height:1.55}
+    .radar-wrap{display:grid; grid-template-columns:1fr 320px; gap:18px; align-items:start}
+    .radar-area{position:relative; min-height:640px; border-radius:24px; overflow:hidden; border:1px solid var(--borde); background:
+      linear-gradient(180deg,rgba(51,180,209,.05),rgba(255,255,255,.4)),
+      linear-gradient(90deg, rgba(21,91,124,.07) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(21,91,124,.07) 1px, transparent 1px);
+      background-size:auto, 25% 25%, 25% 25%;
+    }
+    .radar-axis-label{position:absolute; font-size:.9rem; font-weight:700; color:var(--azul); background:rgba(255,255,255,.85); padding:6px 10px; border-radius:999px; border:1px solid var(--borde)}
+    .axis-top{top:12px; left:50%; transform:translateX(-50%)}
+    .axis-bottom{bottom:12px; left:50%; transform:translateX(-50%)}
+    .axis-left{left:12px; top:50%; transform:translateY(-50%) rotate(-90deg); transform-origin:left top}
+    .axis-right{right:12px; top:50%; transform:translateY(-50%) rotate(90deg); transform-origin:right top}
+    .cross-v,.cross-h{position:absolute; background:rgba(21,91,124,.18)}
+    .cross-v{width:2px; height:100%; left:50%; top:0}
+    .cross-h{height:2px; width:100%; top:50%; left:0}
+    .tool-node{
+      position:absolute; transform:translate(-50%,-50%); min-width:16px; min-height:16px;
+      border-radius:999px; display:grid; place-items:center; color:white; cursor:pointer;
+      border:3px solid rgba(255,255,255,.88); box-shadow:0 10px 20px rgba(0,0,0,.12); transition:.22s ease;
+      text-align:center; font-weight:700;
+    }
+    .tool-node:hover,.tool-node.active{transform:translate(-50%,-50%) scale(1.12); z-index:4}
+    .tool-node span{display:none}
+    .tool-node:hover span,.tool-node.active span{display:block; position:absolute; top:-44px; left:50%; transform:translateX(-50%); background:#113846; color:white; padding:7px 10px; border-radius:10px; white-space:nowrap; font-size:.82rem; border:1px solid rgba(255,255,255,.15)}
+    .legend{display:grid; gap:12px}
+    .legend-card{padding:16px; border:1px solid var(--borde); border-radius:18px; background:#fbfeff}
+    .legend-item{display:flex; align-items:center; gap:10px; margin:9px 0; color:#40565e; font-size:.93rem}
+    .dot{width:14px; height:14px; border-radius:999px; flex:0 0 auto}
+    .insight{padding:14px; background:#fff7ef; border:1px solid #ffd7be; border-radius:16px; color:#7a4d1f; font-size:.93rem; line-height:1.5}
+    .detail-placeholder{color:var(--muted); line-height:1.55; font-size:.97rem}
+    .detail-panel{display:none}
+    .detail-header{display:flex; align-items:center; gap:14px; margin-bottom:14px}
+    .detail-icon{width:58px; height:58px; display:grid; place-items:center; border-radius:18px; color:white; font-size:1.6rem; font-weight:700}
+    .badge-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+    .badge{padding:7px 10px; border-radius:999px; background:#edf8fc; border:1px solid var(--borde); color:var(--azul); font-size:.82rem; font-weight:700}
+    details{border:1px solid var(--borde); border-radius:16px; padding:0 14px; background:#fcfeff; margin:12px 0}
+    summary{cursor:pointer; list-style:none; padding:14px 0; font-weight:800; color:var(--azul)}
+    summary::-webkit-details-marker{display:none}
+    details p, details ul{margin:0 0 14px; color:#445a63; line-height:1.58}
+    ul{padding-left:18px}
+    .compare-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px}
+    .compare-card{border:1px solid var(--borde); border-radius:18px; padding:16px; background:#fff}
+    .compare-card h4{margin:0 0 10px}
+    .metric{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px dashed #dcecf1; font-size:.93rem}
+    .metric:last-child{border-bottom:0}
+    .debate{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px}
+    .debate .side{padding:16px; border-radius:18px; border:1px solid var(--borde)}
+    .debate .side h4{margin-top:0}
+    .pro{background:#eefaf3} .con{background:#fff3f6}
+    .strategy-stack{display:grid; gap:12px}
+    .layer{padding:16px; border:1px solid var(--borde); background:#fff; border-radius:18px}
+    .small{font-size:.9rem; color:var(--muted); line-height:1.5}
+    .recommend-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start}
+    .results{display:grid; gap:12px}
+    .result-card{padding:16px; border:1px solid var(--borde); border-radius:18px; background:#fff}
+    .case-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px}
+    .case-card{padding:18px; border:1px solid var(--borde); border-radius:20px; background:#fff}
+    .audit-output,.reflect-output{white-space:pre-wrap; background:#fbfeff; border:1px solid var(--borde); border-radius:18px; padding:16px; color:#40565e; line-height:1.58}
+    .footer{max-width:1400px; margin:0 auto; padding:0 20px 42px}
+    .footer-box{background:linear-gradient(135deg,#123f52,#186d8b); color:#fff; border-radius:28px; padding:26px; box-shadow:var(--sombra)}
+    .footer-box p{color:rgba(255,255,255,.86); line-height:1.65}
+    .note{font-size:.86rem; color:#e8f7fb}
+    .sr-only{position:absolute; left:-9999px}
+    @media (max-width: 1160px){
+      .hero-grid,.grid-main,.radar-wrap,.recommend-grid{grid-template-columns:1fr}
+      .sticky-card{position:relative; top:auto}
+      .radar-area{min-height:560px}
+    }
+    @media (max-width: 760px){
+      .topbar-inner{padding:12px 14px}
+      .hero,.main,.footer{padding-left:14px; padding-right:14px}
+      .summary-card{grid-template-columns:1fr 1fr}
+      .radar-area{min-height:520px}
+      .debate{grid-template-columns:1fr}
+      .nav{display:none}
+    }
+    @media (max-width:560px){
+      .summary-card{grid-template-columns:1fr}
+      .tool-node:hover span,.tool-node.active span{white-space:normal; width:140px; text-align:center}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">📡</div>
+        <div>
+          <h1>Radar de Herramientas Digitales Educativas</h1>
+          <p>Micrositio offline para explorar, comparar y decidir con criterio pedagógico.</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="#radar">Radar</a>
+        <a href="#comparacion">Comparación</a>
+        <a href="#estrategia">Mi estrategia</a>
+        <a href="#recomendador">Recomendador</a>
+        <a href="#casos">Casos</a>
+        <a href="#auditoria">Auditoría</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-card">
+        <span class="eyebrow">✨ Interactivo · pedagógico · debatible · offline</span>
+        <h2>Elegir herramientas no es elegir “apps”: es diseñar mediaciones.</h2>
+        <p>
+          Este micrositio transforma tu consigna en una experiencia navegable para docentes de educación superior.
+          Reúne <strong>50 herramientas</strong>, múltiples ejes de análisis, comparación lado a lado, debate, recomendación contextual,
+          auditoría de estrategia actual y un espacio para construir una selección razonada y sostenible.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#radar">Explorar el radar</a>
+          <a class="btn btn-secondary" href="#recomendador">Ir al recomendador</a>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="mini-stat"><strong>50</strong><span>herramientas distribuidas en 10 categorías</span></div>
+        <div class="mini-stat"><strong>5</strong><span>pares de ejes para releer el ecosistema</span></div>
+        <div class="mini-stat"><strong>4</strong><span>herramientas máximo para comparar lado a lado</span></div>
+        <div class="mini-stat"><strong>1</strong><span>estrategia propia con mirada crítica, ética y situada</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="main">
+    <div class="grid-main">
+      <aside class="sticky-card" aria-label="Panel lateral de control">
+        <h3>Exploración guiada</h3>
+        <div class="control-group">
+          <label for="axisSelect">Par de ejes</label>
+          <select id="axisSelect"></select>
+        </div>
+        <div class="control-group">
+          <label for="searchInput">Buscar herramienta</label>
+          <input id="searchInput" type="text" placeholder="Ej. Moodle, Zoom, Padlet..." />
+        </div>
+        <div class="control-group">
+          <label>Categorías</label>
+          <div class="chips" id="categoryChips"></div>
+        </div>
+        <div class="control-group">
+          <label>Costo</label>
+          <div class="chips" id="costChips"></div>
+        </div>
+        <div class="insight" id="liveInsight">
+          Elegí un par de ejes y hacé clic sobre un nodo del radar. Vas a abrir una ficha con fortalezas, riesgos, preguntas y alternativas.
+        </div>
+      </aside>
+
+      <div>
+        <section class="section-card" id="radar">
+          <div class="section-head">
+            <div>
+              <h3>Modo 1 · Radar visual</h3>
+              <p>
+                Leé el ecosistema de herramientas desde distintas tensiones: facilidad vs. profundidad, accesibilidad vs. riqueza multimedia,
+                autonomía estudiantil vs. control docente, entre otras.
+              </p>
+            </div>
+          </div>
+          <div class="radar-wrap">
+            <div class="radar-area" id="radarArea" aria-label="Radar visual interactivo">
+              <div class="cross-v"></div>
+              <div class="cross-h"></div>
+              <div class="radar-axis-label axis-top" id="axisTop"></div>
+              <div class="radar-axis-label axis-bottom" id="axisBottom"></div>
+              <div class="radar-axis-label axis-left" id="axisLeft"></div>
+              <div class="radar-axis-label axis-right" id="axisRight"></div>
+            </div>
+            <div class="legend">
+              <div class="legend-card">
+                <h3 style="margin-top:0">Lectura rápida</h3>
+                <div id="legendItems"></div>
+              </div>
+              <div class="legend-card">
+                <h3 style="margin-top:0">Ficha activa</h3>
+                <div id="detailPlaceholder" class="detail-placeholder">
+                  Elegí un nodo para abrir la exploración profunda. Desde allí vas a poder sumarlo a comparación o a tu estrategia.
+                </div>
+                <div id="detailPanel" class="detail-panel"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card" id="comparacion">
+          <div class="section-head">
+            <div>
+              <h3>Modo 2 · Comparación y debate</h3>
+              <p>Seleccioná hasta cuatro herramientas desde las fichas o desde el radar para ponerlas en tensión y leer argumentos contrapuestos.</p>
+            </div>
+            <button class="btn btn-secondary" id="clearCompareBtn">Vaciar comparación</button>
+          </div>
+          <div id="compareEmpty" class="detail-placeholder">Aún no hay herramientas comparadas. Abrí una ficha y elegí “Comparar”.</div>
+          <div id="compareGrid" class="compare-grid"></div>
+          <div id="debateBox"></div>
+        </section>
+
+        <section class="section-card" id="estrategia">
+          <div class="section-head">
+            <div>
+              <h3>Modo 3 · Mi estrategia de herramientas</h3>
+              <p>Construí una selección razonada, observá fortalezas, vacíos y riesgos, y descargá un documento de síntesis en texto plano.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-secondary" id="clearStrategyBtn">Vaciar estrategia</button>
+              <button class="btn btn-primary" id="downloadStrategyBtn">Descargar estrategia</button>
+            </div>
+          </div>
+          <div class="strategy-stack" id="strategyStack">
+            <div class="detail-placeholder">Todavía no agregaste herramientas a tu estrategia.</div>
+          </div>
+        </section>
+
+        <section class="section-card" id="recomendador">
+          <div class="section-head">
+            <div>
+              <h3>Recomendador inteligente</h3>
+              <p>Respondé unas pocas preguntas y el sistema ordenará herramientas según contexto, prioridad pedagógica, presupuesto y nivel técnico.</p>
+            </div>
+          </div>
+          <div class="recommend-grid">
+            <div>
+              <div class="control-group">
+                <label for="contextSelect">Contexto educativo</label>
+                <select id="contextSelect">
+                  <option value="hibrido">Educación híbrida</option>
+                  <option value="virtual">Educación totalmente en línea</option>
+                  <option value="presencial">Presencial complementada con digital</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="prioritySelect">Prioridad pedagógica</label>
+                <select id="prioritySelect">
+                  <option value="colaboracion">Colaboración entre estudiantes</option>
+                  <option value="pensamiento">Pensamiento crítico</option>
+                  <option value="evaluacion">Evaluación formativa</option>
+                  <option value="inclusion">Inclusión y accesibilidad</option>
+                  <option value="transmision">Transmisión / organización de contenidos</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="budgetSelect">Presupuesto</label>
+                <select id="budgetSelect">
+                  <option value="gratuito">Gratuito</option>
+                  <option value="medio">Hasta un presupuesto moderado</option>
+                  <option value="alto">Sin restricciones importantes</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="skillSelect">Nivel técnico</label>
+                <select id="skillSelect">
+                  <option value="principiante">Principiante</option>
+                  <option value="intermedio">Intermedio</option>
+                  <option value="avanzado">Avanzado</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" id="runRecommenderBtn">Obtener recomendaciones</button>
+            </div>
+            <div class="results" id="recommendResults">
+              <div class="detail-placeholder">Las recomendaciones aparecerán aquí con justificación pedagógica.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card" id="casos">
+          <div class="section-head">
+            <div>
+              <h3>Casos de estudio</h3>
+              <p>Tres escenas sintéticas para abrir debate sobre decisiones de mediación, no sobre “la mejor app”.</p>
+            </div>
+          </div>
+          <div class="case-grid" id="caseGrid"></div>
+        </section>
+
+        <section class="section-card" id="auditoria">
+          <div class="section-head">
+            <div>
+              <h3>Auditoría de la estrategia actual</h3>
+              <p>Ingresá las herramientas que ya usás y leé una devolución inicial sobre sobrecarga, integración, profundidad e inclusión.</p>
+            </div>
+          </div>
+          <div class="control-group">
+            <label for="auditInput">Escribí herramientas separadas por coma</label>
+            <textarea id="auditInput" rows="4" placeholder="Ej. Google Classroom, Zoom, WhatsApp, Google Forms"></textarea>
+          </div>
+          <button class="btn btn-primary" id="runAuditBtn">Generar auditoría</button>
+          <div id="auditOutput" class="audit-output" style="margin-top:16px">La auditoría aparecerá aquí.</div>
+        </section>
+
+        <section class="section-card" id="reflexion">
+          <div class="section-head">
+            <div>
+              <h3>Cierre reflexivo</h3>
+              <p>El objetivo no es cerrar la conversación, sino abrir mejores preguntas sobre tecnología, mediación, cuidado y sostenibilidad.</p>
+            </div>
+          </div>
+          <div class="chips" id="reflectionPrompts"></div>
+          <div class="reflect-output" id="reflectOutput" style="margin-top:16px">Elegí una pregunta provocadora para abrir el diálogo en clase, en taller o en trabajo con colegas.</div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-box">
+      <h3 style="margin-top:0">Micrositio listo para uso offline</h3>
+      <p>
+        Este archivo funciona sin conexión y puede abrirse directamente en navegador. Está pensado para talleres, formación docente, clases,
+        jornadas y espacios de debate sobre selección situada de herramientas digitales educativas.
+      </p>
+      <p class="note">Sugerencia didáctica: usar el radar en plenario, las fichas en pequeños grupos y la auditoría como cierre de metarreflexión.</p>
+    </div>
+  </footer>
+
+  <script>
+    const axisSets = {
+      impacto_umbral:{xLow:'Bajo umbral de entrada',xHigh:'Alto umbral de entrada',yLow:'Bajo impacto pedagógico',yHigh:'Alto impacto pedagógico'},
+      sincronia_profundidad:{xLow:'Asincrónica',xHigh:'Síncrona',yLow:'Interacción superficial',yHigh:'Interacción profunda'},
+      costo_funcionalidad:{xLow:'Gratuito',xHigh:'Pago',yLow:'Funcionalidad básica',yHigh:'Funcionalidad avanzada'},
+      accesibilidad_multimedia:{xLow:'Accesibilidad baja',xHigh:'Accesibilidad alta',yLow:'Multimedia baja',yHigh:'Multimedia alta'},
+      autonomia_control:{xLow:'Autonomía estudiantil baja',xHigh:'Autonomía estudiantil alta',yLow:'Control docente bajo',yHigh:'Control docente alto'}
+    };
+
+    const toolData = [
+      {name:'Moodle',icon:'🏫',category:'Plataformas',color:'#155B7C',cost:'Gratuito',size:26,impact:'medio-alto',privacy:'media',access:'media',sync:'asincrónica',depth:'media',entry:'alto',functionality:'avanzada',autonomy:'baja',control:'alto',summary:'LMS robusto para estructurar recorridos, evaluación y seguimiento.', strengths:['Organización integral del aula','Foros, tareas y evaluación configurables','Documenta procesos y evidencias'], risks:['Requiere curaduría y diseño','Puede volverse transmisivo si solo se usa para subir archivos','Curva inicial alta'], best:'Cursos estructurados y seguimiento sostenido.', avoid:'Equipos sin tiempo de acompañamiento técnico.', alternatives:['Canvas','Google Classroom','Schoology'], positions:{impacto_umbral:[78,74],sincronia_profundidad:[18,55],costo_funcionalidad:[10,88],accesibilidad_multimedia:[58,32],autonomia_control:[28,82]}},
+      {name:'Google Classroom',icon:'📚',category:'Plataformas',color:'#33B4D1',cost:'Gratuito',size:24,impact:'bajo-medio',privacy:'media',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'media',autonomy:'baja',control:'medio',summary:'Plataforma ligera y conocida, útil para organización rápida.', strengths:['Muy fácil de adoptar','Integra servicios Google','Reduce barrera de entrada'], risks:['Menor profundidad pedagógica','Discusión asincrónica limitada','Dependencia ecosistema Google'], best:'Equipos que priorizan sencillez y rapidez.', avoid:'Propuestas complejas con múltiples capas.', alternatives:['Moodle','Canvas','Schoology'], positions:{impacto_umbral:[24,38],sincronia_profundidad:[16,22],costo_funcionalidad:[10,55],accesibilidad_multimedia:[82,54],autonomia_control:[24,60]}},
+      {name:'Canvas',icon:'🎨',category:'Plataformas',color:'#56a8f5',cost:'Pago',size:22,impact:'medio-alto',privacy:'media',access:'alta',sync:'asincrónica',depth:'media',entry:'medio',functionality:'avanzada',autonomy:'media',control:'alto',summary:'LMS muy cuidado visualmente, fuerte en integración y accesibilidad.', strengths:['Interfaz clara','Buenas opciones de integración','Amplias funciones'], risks:['Costo institucional','Menor acceso en contextos restringidos'], best:'Instituciones con infraestructura estable.', avoid:'Presupuestos acotados.', alternatives:['Moodle','Blackboard'], positions:{impacto_umbral:[54,72],sincronia_profundidad:[20,52],costo_funcionalidad:[84,90],accesibilidad_multimedia:[84,80],autonomia_control:[52,80]}},
+      {name:'Blackboard',icon:'📋',category:'Plataformas',color:'#5F5F5F',cost:'Pago',size:20,impact:'bajo-medio',privacy:'media',access:'media',sync:'asincrónica',depth:'baja',entry:'alto',functionality:'avanzada',autonomy:'baja',control:'alto',summary:'Entorno consolidado, fuerte en gestión, menos ágil para innovación situada.', strengths:['Gestión formal','Soporte corporativo'], risks:['Interfaz menos amigable','Alto costo','Poca flexibilidad percibida'], best:'Organizaciones con procesos muy normados.', avoid:'Exploraciones flexibles y experimentales.', alternatives:['Canvas','Moodle'], positions:{impacto_umbral:[82,36],sincronia_profundidad:[18,24],costo_funcionalidad:[88,84],accesibilidad_multimedia:[52,56],autonomia_control:[22,84]}},
+      {name:'Schoology',icon:'👥',category:'Plataformas',color:'#F06A22',cost:'Freemium',size:18,impact:'bajo-medio',privacy:'media',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'media',autonomy:'media',control:'medio',summary:'Opción intermedia con componente comunitario moderado.', strengths:['Fácil adopción','Interfaz social'], risks:['Menor potencia que otros LMS','Depende del plan'], best:'Comunidades pequeñas o medianas.', avoid:'Trayectos muy complejos.', alternatives:['Classroom','Moodle'], positions:{impacto_umbral:[28,34],sincronia_profundidad:[18,24],costo_funcionalidad:[46,56],accesibilidad_multimedia:[80,56],autonomia_control:[48,60]}},
+
+      {name:'Zoom',icon:'📹',category:'Videoconferencia',color:'#4fa7ff',cost:'Freemium',size:28,impact:'medio',privacy:'media',access:'alta',sync:'síncrona',depth:'media',entry:'bajo',functionality:'alta',autonomy:'media',control:'medio',summary:'Videoconferencia extendida, potente pero fácil de convertir en simple transmisión.', strengths:['Breakout rooms','Muy conocida','Grabación y chat'], risks:['Fatiga de videoconferencia','Privacidad y dependencia plataforma','Puede replicar clase magistral'], best:'Encuentros breves con interacción estructurada.', avoid:'Sesiones largas sin actividad.', alternatives:['Meet','Teams','Jitsi'], positions:{impacto_umbral:[26,58],sincronia_profundidad:[88,56],costo_funcionalidad:[44,78],accesibilidad_multimedia:[84,86],autonomia_control:[50,58]}},
+      {name:'Google Meet',icon:'📹',category:'Videoconferencia',color:'#33B4D1',cost:'Gratuito',size:26,impact:'medio',privacy:'media',access:'alta',sync:'síncrona',depth:'media',entry:'bajo',functionality:'media',autonomy:'media',control:'bajo',summary:'Videoconferencia integrada con ecosistema Google, simple y estable.', strengths:['Acceso sencillo','Integra calendario y classroom','Curva baja'], risks:['Menos funciones en versiones básicas','Discusión superficial si no se media'], best:'Instituciones que ya usan Google.', avoid:'Dinámicas complejas que requieren más control.' , alternatives:['Zoom','Teams','Jitsi'], positions:{impacto_umbral:[24,50],sincronia_profundidad:[86,52],costo_funcionalidad:[12,58],accesibilidad_multimedia:[84,64],autonomia_control:[54,36]}},
+      {name:'Microsoft Teams',icon:'📹',category:'Videoconferencia',color:'#7551A6',cost:'Freemium',size:26,impact:'medio',privacy:'media',access:'media',sync:'síncrona',depth:'media',entry:'medio',functionality:'alta',autonomy:'media',control:'alto',summary:'Videoconferencia y trabajo colaborativo con fuerte integración en Office.', strengths:['Integra documentos y canales','Escala bien en instituciones'], risks:['Puede resultar pesado','Curva media','Sobrecarga de funciones'], best:'Contextos con suite Microsoft.', avoid:'Usuarios principiantes sin acompañamiento.', alternatives:['Zoom','Meet'], positions:{impacto_umbral:[55,52],sincronia_profundidad:[84,54],costo_funcionalidad:[55,82],accesibilidad_multimedia:[58,82],autonomia_control:[50,82]}},
+      {name:'Jitsi Meet',icon:'📹',category:'Videoconferencia',color:'#63BE8A',cost:'Gratuito',size:16,impact:'medio',privacy:'alta',access:'media',sync:'síncrona',depth:'media',entry:'medio',functionality:'media',autonomy:'alta',control:'bajo',summary:'Alternativa abierta para encuentros síncronos con mayor control ético.', strengths:['Código abierto','Sin cuentas obligatorias','Más soberanía'], risks:['Menor estabilidad en algunos contextos','Menos funciones'], best:'Equipos que priorizan privacidad y autonomía.', avoid:'Eventos masivos complejos.', alternatives:['Zoom','Meet'], positions:{impacto_umbral:[52,50],sincronia_profundidad:[86,50],costo_funcionalidad:[10,54],accesibilidad_multimedia:[56,56],autonomia_control:[82,30]}},
+      {name:'Slack',icon:'💬',category:'Comunicación',color:'#F3C74F',cost:'Freemium',size:20,impact:'bajo',privacy:'media',access:'alta',sync:'ambas',depth:'baja',entry:'bajo',functionality:'alta',autonomy:'alta',control:'bajo',summary:'Comunicación ágil por canales, útil pero no necesariamente pedagógica por sí sola.', strengths:['Canales temáticos','Notificaciones y organización'], risks:['Ruido comunicacional','Dispersión','No siempre favorece profundidad'], best:'Equipos docentes o proyectos ágiles.', avoid:'Usarlo como único entorno formativo.', alternatives:['Discord','Foros Moodle'], positions:{impacto_umbral:[20,18],sincronia_profundidad:[72,28],costo_funcionalidad:[44,76],accesibilidad_multimedia:[82,54],autonomia_control:[84,24]}},
+      {name:'Discord',icon:'💬',category:'Comunicación',color:'#5865F2',cost:'Gratuito',size:20,impact:'bajo-medio',privacy:'media',access:'alta',sync:'ambas',depth:'media',entry:'bajo',functionality:'alta',autonomy:'alta',control:'bajo',summary:'Entorno social potente para comunidades, con lenguaje cercano a culturas juveniles.', strengths:['Canales de voz y texto','Alta apropiación por estudiantes jóvenes'], risks:['Puede percibirse poco formal','Dispersión y sobreestimulación'], best:'Comunidades participativas y horizontales.', avoid:'Contextos muy normados.', alternatives:['Slack','Mighty Networks'], positions:{impacto_umbral:[22,40],sincronia_profundidad:[76,54],costo_funcionalidad:[10,80],accesibilidad_multimedia:[84,82],autonomia_control:[86,24]}},
+
+      {name:'Google Docs',icon:'📝',category:'Colaboración',color:'#56a8f5',cost:'Gratuito',size:24,impact:'alto',privacy:'media',access:'alta',sync:'ambas',depth:'alta',entry:'bajo',functionality:'media',autonomy:'alta',control:'bajo',summary:'Coescritura y construcción compartida con barrera de entrada muy baja.', strengths:['Edición simultánea','Historial y comentarios','Excelente para coautoría'], risks:['Conflictos de edición','Superposición de aportes','Dependencia Google'], best:'Escritura colaborativa, análisis conjunto.', avoid:'Producciones altamente sensibles en privacidad.', alternatives:['Notion','Etherpad'], positions:{impacto_umbral:[18,84],sincronia_profundidad:[56,86],costo_funcionalidad:[10,56],accesibilidad_multimedia:[84,58],autonomia_control:[86,24]}},
+      {name:'Notion',icon:'📚',category:'Colaboración',color:'#7B7B7B',cost:'Freemium',size:20,impact:'alto',privacy:'media',access:'media',sync:'asincrónica',depth:'alta',entry:'medio',functionality:'avanzada',autonomy:'alta',control:'bajo',summary:'Base flexible para documentación, proyectos y portafolios.', strengths:['Versátil','Conecta bases, páginas y tareas'], risks:['Puede abrumar','Estructuración excesiva'], best:'Proyectos, bitácoras, trabajo en equipo.', avoid:'Usuarios muy principiantes sin orientación.', alternatives:['Google Docs','Trello'], positions:{impacto_umbral:[54,82],sincronia_profundidad:[20,84],costo_funcionalidad:[44,88],accesibilidad_multimedia:[58,82],autonomia_control:[84,24]}},
+      {name:'Miro',icon:'🎨',category:'Colaboración',color:'#F2C94C',cost:'Freemium',size:20,impact:'alto',privacy:'media',access:'media',sync:'síncrona',depth:'alta',entry:'medio',functionality:'avanzada',autonomy:'alta',control:'bajo',summary:'Pizarra colaborativa potente para ideación, visualización y mapeo.', strengths:['Mapas, esquemas, ideación visual','Muy rica para trabajo grupal'], risks:['Carga cognitiva alta','No siempre accesible','Puede priorizar forma sobre fondo'], best:'Mapeos, lluvias de ideas, co-diseño.', avoid:'Contextos de baja conectividad o accesibilidad crítica.', alternatives:['Mural','Padlet'], positions:{impacto_umbral:[56,90],sincronia_profundidad:[82,88],costo_funcionalidad:[42,92],accesibilidad_multimedia:[44,92],autonomia_control:[84,26]}},
+      {name:'Mural',icon:'🎨',category:'Colaboración',color:'#F06A22',cost:'Pago',size:20,impact:'alto',privacy:'media',access:'media',sync:'síncrona',depth:'alta',entry:'medio',functionality:'avanzada',autonomy:'alta',control:'bajo',summary:'Pizarra colaborativa orientada a talleres y procesos visuales.', strengths:['Buenos marcos y plantillas','Trabajo en equipo muy visible'], risks:['Costo','Sobrecarga visual'], best:'Facilitación y workshops.', avoid:'Uso masivo sostenido sin presupuesto.', alternatives:['Miro'], positions:{impacto_umbral:[56,90],sincronia_profundidad:[82,88],costo_funcionalidad:[88,92],accesibilidad_multimedia:[44,92],autonomia_control:[84,26]}},
+      {name:'Padlet',icon:'📌',category:'Colaboración',color:'#2EC4B6',cost:'Freemium',size:18,impact:'bajo-medio',privacy:'media',access:'alta',sync:'ambas',depth:'baja-media',entry:'bajo',functionality:'media',autonomy:'alta',control:'bajo',summary:'Muro visual de adopción muy rápida para colección y socialización.', strengths:['Muy intuitivo','Permite sumar voces rápido'], risks:['Profundidad limitada','Puede quedarse en acumulación'], best:'Lluvias de ideas, galerías, entradas breves.', avoid:'Análisis profundos sin guión pedagógico.', alternatives:['Wakelet','Miro'], positions:{impacto_umbral:[22,42],sincronia_profundidad:[48,38],costo_funcionalidad:[44,56],accesibilidad_multimedia:[84,90],autonomia_control:[84,22]}},
+      {name:'Jamboard',icon:'🎨',category:'Colaboración',color:'#33B4D1',cost:'Gratuito',size:16,impact:'medio',privacy:'media',access:'alta',sync:'síncrona',depth:'media',entry:'bajo',functionality:'media',autonomy:'alta',control:'bajo',summary:'Pizarra simple para trabajo rápido, menos robusta que otras alternativas.', strengths:['Muy fácil','Rápida para bocetos'], risks:['Opciones limitadas','Menor profundidad'], best:'Activaciones breves.', avoid:'Procesos complejos.', alternatives:['Miro','Padlet'], positions:{impacto_umbral:[24,48],sincronia_profundidad:[78,54],costo_funcionalidad:[10,54],accesibilidad_multimedia:[82,82],autonomia_control:[82,22]}},
+      {name:'Trello',icon:'📋',category:'Colaboración',color:'#246BFD',cost:'Freemium',size:16,impact:'bajo-medio',privacy:'media',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'media',autonomy:'alta',control:'bajo',summary:'Gestión visual por tableros, más organizativa que pedagógica.', strengths:['Seguimiento claro de tareas','Muy intuitivo'], risks:['Puede reducirse a logística','Poca profundidad reflexiva'], best:'Coordinación de proyectos.', avoid:'Usarlo como espacio principal de aprendizaje.', alternatives:['Notion','Asana'], positions:{impacto_umbral:[22,32],sincronia_profundidad:[18,22],costo_funcionalidad:[44,58],accesibilidad_multimedia:[82,28],autonomia_control:[84,22]}},
+
+      {name:'Foros Moodle',icon:'💬',category:'Discusión',color:'#155B7C',cost:'Gratuito',size:20,impact:'alto',privacy:'alta',access:'alta',sync:'asincrónica',depth:'alta',entry:'bajo',functionality:'media',autonomy:'media',control:'medio',summary:'Espacio potente para discusión profunda, escritura y argumentación sostenida.', strengths:['Favorecen tiempos de reflexión','Documentan el intercambio','Visibilizan voces menos dominantes'], risks:['Requieren moderación','Participación puede bajar sin diseño'], best:'Debate académico, análisis, socialización de ideas.', avoid:'Consignas vagas o sin acompañamiento.', alternatives:['Discourse','Mighty Networks'], positions:{impacto_umbral:[22,82],sincronia_profundidad:[12,90],costo_funcionalidad:[10,58],accesibilidad_multimedia:[84,26],autonomia_control:[52,58]}},
+      {name:'Discourse',icon:'💬',category:'Discusión',color:'#F06A22',cost:'Freemium',size:16,impact:'alto',privacy:'alta',access:'alta',sync:'asincrónica',depth:'alta',entry:'medio',functionality:'avanzada',autonomy:'alta',control:'bajo',summary:'Foro moderno, muy fuerte para construir comunidad y debate sostenido.', strengths:['Excelente hilo de conversación','Etiquetas y seguimiento'], risks:['Requiere administración','Menor familiaridad inicial'], best:'Comunidades virtuales de aprendizaje.', avoid:'Cursos muy breves sin continuidad.', alternatives:['Foros Moodle','Mighty Networks'], positions:{impacto_umbral:[48,82],sincronia_profundidad:[10,90],costo_funcionalidad:[44,86],accesibilidad_multimedia:[84,58],autonomia_control:[86,26]}},
+      {name:'Mighty Networks',icon:'👥',category:'Discusión',color:'#8C52FF',cost:'Freemium',size:16,impact:'alto',privacy:'media',access:'alta',sync:'asincrónica',depth:'media',entry:'bajo',functionality:'alta',autonomy:'alta',control:'bajo',summary:'Red de comunidad con foco en pertenencia, membresía e interacción.', strengths:['Comunidad visible','Experiencia social'], risks:['Puede parecer red social más que entorno pedagógico','Costo en funciones avanzadas'], best:'Programas con sentido de comunidad.', avoid:'Trayectos muy acotados.', alternatives:['Discourse','Discord'], positions:{impacto_umbral:[26,76],sincronia_profundidad:[14,64],costo_funcionalidad:[44,80],accesibilidad_multimedia:[82,82],autonomia_control:[86,24]}},
+
+      {name:'Google Drive',icon:'📁',category:'Recursos',color:'#34A853',cost:'Gratuito',size:22,impact:'bajo',privacy:'media',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'media',autonomy:'media',control:'bajo',summary:'Almacenamiento y organización; no es estrategia pedagógica por sí mismo.', strengths:['Acceso y compartición simples'], risks:['Se confunde con aula virtual','Acumulación de archivos'], best:'Repositorio complementario.', avoid:'Sustituir mediación por carpetas.', alternatives:['Dropbox','OneDrive'], positions:{impacto_umbral:[18,18],sincronia_profundidad:[14,14],costo_funcionalidad:[10,56],accesibilidad_multimedia:[84,52],autonomia_control:[48,24]}},
+      {name:'Dropbox',icon:'📁',category:'Recursos',color:'#0B63CE',cost:'Freemium',size:14,impact:'bajo',privacy:'media',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'media',autonomy:'media',control:'bajo',summary:'Repositorio robusto, útil para archivos pero sin capa pedagógica propia.', strengths:['Compartición eficiente'], risks:['No organiza aprendizaje por sí mismo'], best:'Trabajo con archivos pesados.', avoid:'Confundir almacenamiento con secuencia didáctica.', alternatives:['Drive','OneDrive'], positions:{impacto_umbral:[18,18],sincronia_profundidad:[14,14],costo_funcionalidad:[46,56],accesibilidad_multimedia:[84,52],autonomia_control:[48,24]}},
+      {name:'OneDrive',icon:'📁',category:'Recursos',color:'#4FA4F9',cost:'Freemium',size:14,impact:'bajo',privacy:'media',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'media',autonomy:'media',control:'bajo',summary:'Almacenamiento integrado en Microsoft 365.', strengths:['Se integra con Word/Teams'], risks:['Misma tensión: repositorio ≠ mediación'], best:'Instituciones con Microsoft.', avoid:'Usarlo como única respuesta didáctica.', alternatives:['Drive','Dropbox'], positions:{impacto_umbral:[18,18],sincronia_profundidad:[14,14],costo_funcionalidad:[46,56],accesibilidad_multimedia:[84,52],autonomia_control:[48,24]}},
+      {name:'Zotero',icon:'📚',category:'Recursos',color:'#D43D2C',cost:'Gratuito',size:14,impact:'medio-alto',privacy:'alta',access:'media',sync:'asincrónica',depth:'alta',entry:'alto',functionality:'avanzada',autonomy:'alta',control:'bajo',summary:'Gestor bibliográfico potente para investigación y escritura académica.', strengths:['Curaduría de fuentes','Citas y bibliografía','Trabajo de investigación'], risks:['Curva alta','Poco útil sin alfabetización informacional'], best:'Seminarios, tesinas, investigación.', avoid:'Primer acercamiento digital sin acompañamiento.', alternatives:['Mendeley'], positions:{impacto_umbral:[82,76],sincronia_profundidad:[14,82],costo_funcionalidad:[10,86],accesibilidad_multimedia:[56,22],autonomia_control:[86,24]}},
+      {name:'Mendeley',icon:'📚',category:'Recursos',color:'#F06A22',cost:'Freemium',size:14,impact:'medio-alto',privacy:'media',access:'media',sync:'asincrónica',depth:'alta',entry:'medio',functionality:'avanzada',autonomy:'alta',control:'bajo',summary:'Gestor bibliográfico y red académica, útil para investigación aplicada.', strengths:['Gestión de referencias','Anotación PDF'], risks:['Dependencia plataforma','Curva media'], best:'Procesos académicos con lectura intensiva.', avoid:'Usos muy básicos.', alternatives:['Zotero'], positions:{impacto_umbral:[58,74],sincronia_profundidad:[14,82],costo_funcionalidad:[44,84],accesibilidad_multimedia:[56,22],autonomia_control:[84,24]}},
+
+      {name:'Google Forms',icon:'📊',category:'Evaluación',color:'#56a8f5',cost:'Gratuito',size:16,impact:'bajo-medio',privacy:'media',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'media',autonomy:'baja',control:'alto',summary:'Herramienta simple para relevamiento y evaluación rápida.', strengths:['Muy rápida de crear','Autocorrección básica'], risks:['Tendencia a evaluación superficial'], best:'Diagnóstico, sondeos, salida breve.', avoid:'Evaluación compleja sin complementos.', alternatives:['Quizizz','Moodle Quiz'], positions:{impacto_umbral:[20,38],sincronia_profundidad:[12,20],costo_funcionalidad:[10,56],accesibilidad_multimedia:[84,56],autonomia_control:[20,86]}},
+      {name:'Kahoot',icon:'🎮',category:'Evaluación',color:'#E54888',cost:'Freemium',size:14,impact:'bajo-medio',privacy:'media',access:'alta',sync:'síncrona',depth:'baja',entry:'bajo',functionality:'media',autonomy:'baja',control:'alto',summary:'Gamificación rápida de repaso; alto engagement, menor profundidad.', strengths:['Activa al grupo','Respuesta inmediata'], risks:['Competencia excesiva','Aprendizaje superficial'], best:'Repasos cortos y energizadores.', avoid:'Usarlo como evaluación única.', alternatives:['Quizizz','Mentimeter'], positions:{impacto_umbral:[18,36],sincronia_profundidad:[82,18],costo_funcionalidad:[44,56],accesibilidad_multimedia:[84,86],autonomia_control:[18,84]}},
+      {name:'Quizizz',icon:'🎮',category:'Evaluación',color:'#8C52FF',cost:'Freemium',size:14,impact:'bajo-medio',privacy:'media',access:'alta',sync:'ambas',depth:'baja',entry:'bajo',functionality:'media',autonomy:'media',control:'medio',summary:'Cuestionarios lúdicos con versión síncrona o asincrónica.', strengths:['Flexible en tiempos','Motivación'], risks:['Predominio de respuesta cerrada'], best:'Práctica y refuerzo.', avoid:'Evaluación auténtica compleja.', alternatives:['Kahoot','Forms'], positions:{impacto_umbral:[18,38],sincronia_profundidad:[56,18],costo_funcionalidad:[44,56],accesibilidad_multimedia:[84,86],autonomia_control:[50,58]}},
+      {name:'Mentimeter',icon:'🗳️',category:'Evaluación',color:'#33B4D1',cost:'Freemium',size:14,impact:'bajo-medio',privacy:'media',access:'alta',sync:'síncrona',depth:'baja',entry:'bajo',functionality:'media',autonomy:'baja',control:'medio',summary:'Votaciones y visualizaciones en vivo para activar participación.', strengths:['Participación instantánea','Nubes, escalas, sondeos'], risks:['Profundidad acotada'], best:'Activaciones, chequeos, apertura de debate.', avoid:'Convertirlo en única forma de participación.', alternatives:['Kahoot','Slido'], positions:{impacto_umbral:[18,38],sincronia_profundidad:[84,18],costo_funcionalidad:[44,56],accesibilidad_multimedia:[84,84],autonomia_control:[22,58]}},
+      {name:'Rubric Maker',icon:'✅',category:'Evaluación',color:'#63BE8A',cost:'Freemium',size:14,impact:'medio-alto',privacy:'media',access:'media',sync:'asincrónica',depth:'alta',entry:'medio',functionality:'media',autonomy:'media',control:'alto',summary:'Apoya diseño de criterios, transparencia y retroalimentación.', strengths:['Claridad de expectativas','Mejora devolución'], risks:['Rúbricas pobres si no hay buen criterio pedagógico'], best:'Evaluación formativa y auténtica.', avoid:'Uso mecánico de descriptores.', alternatives:['Moodle Rubrics'], positions:{impacto_umbral:[54,78],sincronia_profundidad:[16,82],costo_funcionalidad:[44,56],accesibilidad_multimedia:[56,22],autonomia_control:[54,84]}},
+
+      {name:'Canva',icon:'🎨',category:'Contenido',color:'#33B4D1',cost:'Freemium',size:18,impact:'bajo-medio',privacy:'media',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'alta',autonomy:'alta',control:'bajo',summary:'Diseño visual de acceso muy rápido, útil para piezas, presentaciones y recursos.', strengths:['Muy intuitivo','Gran variedad de plantillas'], risks:['Puede priorizar estética sobre sentido pedagógico'], best:'Materiales visuales, síntesis, comunicación.', avoid:'Reducir una propuesta a “presentaciones lindas”.', alternatives:['Genially','PowerPoint'], positions:{impacto_umbral:[18,34],sincronia_profundidad:[18,20],costo_funcionalidad:[44,80],accesibilidad_multimedia:[84,92],autonomia_control:[84,24]}},
+      {name:'Genially',icon:'🎨',category:'Contenido',color:'#F06A22',cost:'Freemium',size:18,impact:'medio',privacy:'media',access:'alta',sync:'asincrónica',depth:'media',entry:'bajo',functionality:'alta',autonomy:'alta',control:'bajo',summary:'Presentaciones y recursos interactivos con fuerte componente visual.', strengths:['Interactividad visible','Buena para recorridos y micrositios'], risks:['Accesibilidad desigual','Puede derivar en click sin reflexión'], best:'Recorridos guiados e infografías interactivas.', avoid:'Sobrecarga de efectos.', alternatives:['Canva','Prezi'], positions:{impacto_umbral:[20,56],sincronia_profundidad:[18,52],costo_funcionalidad:[44,82],accesibilidad_multimedia:[84,92],autonomia_control:[84,24]}},
+      {name:'Prezi',icon:'📊',category:'Contenido',color:'#E74C3C',cost:'Freemium',size:14,impact:'bajo-medio',privacy:'media',access:'media',sync:'asincrónica',depth:'baja',entry:'medio',functionality:'media',autonomy:'media',control:'bajo',summary:'Presentación no lineal con zoom, atractiva pero no siempre pedagógicamente necesaria.', strengths:['Visualmente memorable'], risks:['Movimiento excesivo','Menor accesibilidad'], best:'Narrativas visuales puntuales.', avoid:'Clases extensas o lectura fina.', alternatives:['Canva','Genially'], positions:{impacto_umbral:[48,36],sincronia_profundidad:[18,18],costo_funcionalidad:[44,56],accesibilidad_multimedia:[56,92],autonomia_control:[52,24]}},
+      {name:'Powtoon',icon:'🎬',category:'Contenido',color:'#8C52FF',cost:'Freemium',size:14,impact:'bajo-medio',privacy:'media',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'media',autonomy:'alta',control:'bajo',summary:'Videos animados para comunicar de modo sintético.', strengths:['Atractivo para explicaciones breves'], risks:['Tiempo alto de producción','Superficialidad'], best:'Píldoras introductorias.', avoid:'Sobrecargar materiales.', alternatives:['Animaker','Canva'], positions:{impacto_umbral:[20,34],sincronia_profundidad:[18,18],costo_funcionalidad:[44,56],accesibilidad_multimedia:[82,92],autonomia_control:[84,24]}},
+      {name:'Animaker',icon:'🎬',category:'Contenido',color:'#246BFD',cost:'Freemium',size:14,impact:'bajo-medio',privacy:'media',access:'media',sync:'asincrónica',depth:'baja',entry:'medio',functionality:'media',autonomy:'alta',control:'bajo',summary:'Creación de videos animados con algo más de curva.', strengths:['Variedad de recursos'], risks:['Tiempo de diseño','Puede distraer del foco'], best:'Narrativas audiovisuales cortas.', avoid:'Producciones contrarreloj.', alternatives:['Powtoon'], positions:{impacto_umbral:[52,34],sincronia_profundidad:[18,18],costo_funcionalidad:[44,56],accesibilidad_multimedia:[58,92],autonomia_control:[84,24]}},
+
+      {name:'Instagram',icon:'📸',category:'Redes',color:'#C957A5',cost:'Gratuito',size:18,impact:'bajo',privacy:'baja',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'media',autonomy:'alta',control:'bajo',summary:'Red social útil para visibilizar, compartir y conectar, no para sostener procesos profundos por sí sola.', strengths:['Alcance y visibilidad','Lenguaje visual cercano'], risks:['Dispersión','Lógica algorítmica','Privacidad'], best:'Difusión, campañas, muestras breves.', avoid:'Base única del aprendizaje.', alternatives:['LinkedIn','TikTok'], positions:{impacto_umbral:[18,14],sincronia_profundidad:[18,18],costo_funcionalidad:[10,56],accesibilidad_multimedia:[82,94],autonomia_control:[84,22]}},
+      {name:'TikTok',icon:'🎵',category:'Redes',color:'#111827',cost:'Gratuito',size:14,impact:'bajo',privacy:'baja',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'media',autonomy:'alta',control:'bajo',summary:'Video breve de gran llegada, potente para narrativas sintéticas y divulgación.', strengths:['Alto alcance','Formato breve'], risks:['Algoritmo, distracción, superficialidad'], best:'Microcontenidos o campañas.', avoid:'Procesos formativos complejos.', alternatives:['Instagram Reels'], positions:{impacto_umbral:[18,12],sincronia_profundidad:[18,14],costo_funcionalidad:[10,56],accesibilidad_multimedia:[82,94],autonomia_control:[84,22]}},
+      {name:'Twitter/X',icon:'🐦',category:'Redes',color:'#111827',cost:'Gratuito',size:14,impact:'bajo-medio',privacy:'baja',access:'alta',sync:'síncrona',depth:'baja-media',entry:'bajo',functionality:'media',autonomy:'alta',control:'bajo',summary:'Conversación pública rápida, útil para seguir debates, menos apta para acompañar procesos.', strengths:['Actualidad y comunidad distribuida'], risks:['Polarización','Velocidad excesiva'], best:'Curaduría y seguimiento de eventos.', avoid:'Debates sensibles sin contención.', alternatives:['LinkedIn'], positions:{impacto_umbral:[18,26],sincronia_profundidad:[82,34],costo_funcionalidad:[10,56],accesibilidad_multimedia:[82,58],autonomia_control:[84,22]}},
+      {name:'LinkedIn',icon:'💼',category:'Redes',color:'#2563EB',cost:'Freemium',size:14,impact:'bajo-medio',privacy:'media',access:'alta',sync:'asincrónica',depth:'media',entry:'bajo',functionality:'media',autonomy:'alta',control:'bajo',summary:'Red profesional útil para circulación pública de ideas y trayectorias.', strengths:['Proyección profesional','Comunidad temática'], risks:['Puede sobreactuar marca personal'], best:'Difusión académica y profesional.', avoid:'Reemplazar espacios de trabajo interno.', alternatives:['Instagram'], positions:{impacto_umbral:[18,34],sincronia_profundidad:[18,44],costo_funcionalidad:[44,56],accesibilidad_multimedia:[82,58],autonomia_control:[84,22]}},
+
+      {name:'ChatGPT',icon:'🤖',category:'IA',color:'#10A37F',cost:'Freemium',size:24,impact:'medio-alto',privacy:'media',access:'alta',sync:'síncrona',depth:'media-alta',entry:'bajo',functionality:'avanzada',autonomy:'alta',control:'bajo',summary:'Asistente conversacional para idear, escribir, analizar y prototipar.', strengths:['Versátil','Acompaña pensamiento y producción','Baja barrera'], risks:['Sesgos, errores, dependencia cognitiva','Opacidad'], best:'Diseño, borradores, análisis, tutoría guiada.', avoid:'Delegación acrítica del juicio docente.', alternatives:['Gemini','Claude','Perplexity'], positions:{impacto_umbral:[20,78],sincronia_profundidad:[84,76],costo_funcionalidad:[44,90],accesibilidad_multimedia:[84,58],autonomia_control:[88,22]}},
+      {name:'Gemini',icon:'🤖',category:'IA',color:'#4285F4',cost:'Freemium',size:22,impact:'medio-alto',privacy:'media',access:'alta',sync:'síncrona',depth:'media-alta',entry:'bajo',functionality:'avanzada',autonomy:'alta',control:'bajo',summary:'IA conversacional integrada al ecosistema Google.', strengths:['Integración con herramientas Google'], risks:['Mismas tensiones de opacidad y sesgo'], best:'Usuarios inmersos en Google Workspace.', avoid:'Automatización sin mediación crítica.', alternatives:['ChatGPT','Claude'], positions:{impacto_umbral:[20,76],sincronia_profundidad:[84,74],costo_funcionalidad:[44,88],accesibilidad_multimedia:[84,58],autonomia_control:[88,22]}},
+      {name:'Claude',icon:'🤖',category:'IA',color:'#D97706',cost:'Freemium',size:20,impact:'medio-alto',privacy:'media',access:'alta',sync:'síncrona',depth:'media-alta',entry:'bajo',functionality:'avanzada',autonomy:'alta',control:'bajo',summary:'IA fuerte en lectura y escritura extensa, útil para análisis y revisión.', strengths:['Buen manejo textual','Tono cuidado'], risks:['Mismos riesgos de alucinación y dependencia'], best:'Síntesis y análisis documental.', avoid:'Tareas donde se exija verificación ausente.', alternatives:['ChatGPT','Gemini'], positions:{impacto_umbral:[20,76],sincronia_profundidad:[84,76],costo_funcionalidad:[44,88],accesibilidad_multimedia:[84,58],autonomia_control:[88,22]}},
+      {name:'Copilot',icon:'🤖',category:'IA',color:'#2563EB',cost:'Freemium',size:18,impact:'medio',privacy:'media',access:'alta',sync:'síncrona',depth:'media',entry:'bajo',functionality:'alta',autonomy:'media',control:'medio',summary:'Asistente IA integrado en ecosistema Microsoft.', strengths:['Integra Office y flujos corporativos'], risks:['Dependencia de suite'], best:'Usuarios Microsoft 365.', avoid:'Asumir que la integración resuelve la pedagogía.', alternatives:['ChatGPT','Gemini'], positions:{impacto_umbral:[20,62],sincronia_profundidad:[84,60],costo_funcionalidad:[44,82],accesibilidad_multimedia:[84,58],autonomia_control:[56,56]}},
+      {name:'Perplexity',icon:'🤖',category:'IA',color:'#8C52FF',cost:'Freemium',size:14,impact:'medio',privacy:'media',access:'alta',sync:'síncrona',depth:'media-alta',entry:'bajo',functionality:'alta',autonomy:'alta',control:'bajo',summary:'Búsqueda asistida con citas, útil para exploración informada.', strengths:['Recupera fuentes','Ayuda a investigar'], risks:['Confianza excesiva en resumen'], best:'Búsqueda inicial y curaduría orientada.', avoid:'Tomar sus citas como garantía suficiente.', alternatives:['ChatGPT','Gemini'], positions:{impacto_umbral:[18,64],sincronia_profundidad:[84,70],costo_funcionalidad:[44,78],accesibilidad_multimedia:[84,58],autonomia_control:[88,22]}},
+      {name:'Midjourney',icon:'🎨',category:'IA',color:'#8C52FF',cost:'Pago',size:14,impact:'bajo-medio',privacy:'media',access:'media',sync:'asincrónica',depth:'baja',entry:'medio',functionality:'avanzada',autonomy:'alta',control:'bajo',summary:'Generación de imágenes con foco estético, útil para prototipos visuales.', strengths:['Resultados visuales potentes'], risks:['Sesgos visuales, derechos, accesibilidad'], best:'Explorar visualizaciones y piezas creativas.', avoid:'Sustituir autoría sin reflexión.', alternatives:['DALL·E'], positions:{impacto_umbral:[58,34],sincronia_profundidad:[18,18],costo_funcionalidad:[88,90],accesibilidad_multimedia:[56,92],autonomia_control:[84,22]}},
+      {name:'DALL·E',icon:'🎨',category:'IA',color:'#A855F7',cost:'Pago',size:14,impact:'bajo-medio',privacy:'media',access:'alta',sync:'asincrónica',depth:'baja',entry:'bajo',functionality:'media',autonomy:'alta',control:'bajo',summary:'Generación de imágenes con entrada simple y uso didáctico potencial.', strengths:['Barrera de entrada baja'], risks:['Mismas tensiones éticas y de representación'], best:'Apoyos visuales y prototipos.', avoid:'Usarlo sin discutir autoría, sesgo y contexto.', alternatives:['Midjourney'], positions:{impacto_umbral:[22,34],sincronia_profundidad:[18,18],costo_funcionalidad:[88,70],accesibilidad_multimedia:[82,92],autonomia_control:[84,22]}},
+
+      {name:'Google Analytics',icon:'📊',category:'Datos',color:'#F59E0B',cost:'Gratuito',size:14,impact:'bajo-medio',privacy:'media',access:'media',sync:'asincrónica',depth:'media',entry:'medio',functionality:'avanzada',autonomy:'baja',control:'alto',summary:'Analítica web útil para comprender navegación, no para reemplazar lectura pedagógica.', strengths:['Datos de uso y tráfico'], risks:['Reduccionismo cuantitativo','Privacidad'], best:'Micrositios, portales, seguimiento web.', avoid:'Inferir aprendizaje solo desde clics.', alternatives:['Matomo'], positions:{impacto_umbral:[52,34],sincronia_profundidad:[18,50],costo_funcionalidad:[10,88],accesibilidad_multimedia:[56,52],autonomia_control:[20,84]}},
+      {name:'Tableau',icon:'📊',category:'Datos',color:'#6B7280',cost:'Pago',size:14,impact:'medio-alto',privacy:'media',access:'media',sync:'asincrónica',depth:'alta',entry:'alto',functionality:'avanzada',autonomy:'media',control:'medio',summary:'Visualización y análisis de datos con alta potencia y curva alta.', strengths:['Visualización potente','Análisis profundo'], risks:['Requiere formación','Costo'], best:'Análisis institucional y proyectos de datos.', avoid:'Equipos sin tiempo de capacitación.', alternatives:['Power BI'], positions:{impacto_umbral:[82,76],sincronia_profundidad:[18,84],costo_funcionalidad:[88,92],accesibilidad_multimedia:[56,88],autonomia_control:[52,58]}},
+      {name:'Power BI',icon:'📊',category:'Datos',color:'#EAB308',cost:'Pago',size:14,impact:'medio-alto',privacy:'media',access:'media',sync:'asincrónica',depth:'alta',entry:'medio-alto',functionality:'avanzada',autonomy:'media',control:'medio',summary:'Análisis y tableros de datos con gran integración en ecosistema Microsoft.', strengths:['Dashboards robustos'], risks:['Curva media-alta','Foco en indicadores por sobre interpretación'], best:'Seguimiento institucional y gestión.', avoid:'Confundir dato con decisión pedagógica.', alternatives:['Tableau'], positions:{impacto_umbral:[72,76],sincronia_profundidad:[18,84],costo_funcionalidad:[88,92],accesibilidad_multimedia:[56,88],autonomia_control:[52,58]}}
+    ];
+
+    const cases = [
+      {title:'Historia · universidad · 100 estudiantes', color:'#155B7C', context:'Formato híbrido. Desafío: generar discusión profunda en grupo numeroso.', strategy:['Moodle para organización','Zoom para encuentros breves','Foros Moodle para debate','Google Docs para análisis colaborativo'], lessons:['Los foros sostuvieron mejor la argumentación que Zoom','La combinación síncrono + asincrónico evitó fatiga','Menos herramientas, mejor claridad']},
+      {title:'Profesorado · taller de proyectos', color:'#F06A22', context:'Modalidad virtual. Desafío: co-diseñar secuencias con equipos diversos.', strategy:['Notion para bitácora','Miro para ideación','Meet para checkpoints','Rubric Maker para criterios'], lessons:['La pizarra sola no alcanza sin consignas fuertes','La bitácora común ordenó el proceso','La rúbrica compartida mejoró la retroalimentación']},
+      {title:'Cátedra inicial · ingreso universitario', color:'#33B4D1', context:'Presencial con apoyo digital. Desafío: sostener seguimiento y pertenencia.', strategy:['Classroom como base','Forms para diagnóstico','Padlet para presentaciones','WhatsApp migrado luego a foros/Discord'], lessons:['La facilidad inicial ayudó a arrancar','Fue clave mover la conversación a un espacio menos invasivo','La accesibilidad debía revisarse en cada recurso']}
+    ];
+
+    const reflections = [
+      '¿Cuántas herramientas realmente necesitás para que la experiencia sea potente sin volverse caótica?',
+      '¿Tus herramientas se complementan o compiten entre sí?',
+      '¿Estás eligiendo por pedagogía, por costumbre o por moda?',
+      '¿Qué riesgo ético o de accesibilidad suele quedar fuera cuando decidís rápido?',
+      '¿Qué herramienta podría reemplazarse por una mejor mediación, y no por otra app?'
+    ];
+
+    const state = {axis:'impacto_umbral', category:'Todas', cost:'Todos', search:'', selected:null, compare:[], strategy:[]};
+
+    const radarArea = document.getElementById('radarArea');
+    const axisSelect = document.getElementById('axisSelect');
+    const searchInput = document.getElementById('searchInput');
+    const categoryChips = document.getElementById('categoryChips');
+    const costChips = document.getElementById('costChips');
+    const legendItems = document.getElementById('legendItems');
+    const detailPanel = document.getElementById('detailPanel');
+    const detailPlaceholder = document.getElementById('detailPlaceholder');
+    const liveInsight = document.getElementById('liveInsight');
+
+    function unique(arr){return [...new Set(arr)]}
+    const categories = ['Todas', ...unique(toolData.map(t=>t.category))];
+    const costs = ['Todos', ...unique(toolData.map(t=>t.cost))];
+
+    function createChipGroup(container, items, current, clickHandler){
+      container.innerHTML = '';
+      items.forEach(item=>{
+        const b = document.createElement('button');
+        b.className = 'chip'+(item===current?' active':'');
+        b.textContent = item;
+        b.onclick = ()=>clickHandler(item);
+        container.appendChild(b);
+      });
+    }
+
+    function renderControls(){
+      axisSelect.innerHTML = `
+        <option value="impacto_umbral">Impacto pedagógico ↔ Umbral de entrada</option>
+        <option value="sincronia_profundidad">Sincronía ↔ Profundidad</option>
+        <option value="costo_funcionalidad">Costo ↔ Funcionalidad</option>
+        <option value="accesibilidad_multimedia">Accesibilidad ↔ Riqueza multimedia</option>
+        <option value="autonomia_control">Autonomía ↔ Control docente</option>`;
+      axisSelect.value = state.axis;
+      createChipGroup(categoryChips, categories, state.category, (item)=>{state.category=item; renderRadar();});
+      createChipGroup(costChips, costs, state.cost, (item)=>{state.cost=item; renderRadar();});
+      axisSelect.onchange = e=>{state.axis=e.target.value; renderRadar();};
+      searchInput.oninput = e=>{state.search=e.target.value.toLowerCase(); renderRadar();};
+    }
+
+    function getFilteredTools(){
+      return toolData.filter(t=>
+        (state.category==='Todas' || t.category===state.category) &&
+        (state.cost==='Todos' || t.cost===state.cost) &&
+        (!state.search || t.name.toLowerCase().includes(state.search) || t.category.toLowerCase().includes(state.search))
+      );
+    }
+
+    function renderAxisLabels(){
+      const a = axisSets[state.axis];
+      document.getElementById('axisLeft').textContent = a.xLow;
+      document.getElementById('axisRight').textContent = a.xHigh;
+      document.getElementById('axisTop').textContent = a.yHigh;
+      document.getElementById('axisBottom').textContent = a.yLow;
+    }
+
+    function renderLegend(){
+      const cats = unique(getFilteredTools().map(t=>t.category));
+      legendItems.innerHTML = cats.slice(0,8).map(cat=>{
+        const t = toolData.find(x=>x.category===cat);
+        return `<div class="legend-item"><span class="dot" style="background:${t.color}"></span>${cat}</div>`;
+      }).join('');
+    }
+
+    function insightText(){
+      const n = getFilteredTools().length;
+      const a = axisSets[state.axis];
+      return `Mostrando ${n} herramientas. Leé el plano como una tensión entre “${a.xLow} / ${a.xHigh}” y “${a.yLow} / ${a.yHigh}”. La clave no es buscar ganadoras, sino decisiones coherentes con tu contexto.`;
+    }
+
+    function renderRadar(){
+      renderAxisLabels(); renderLegend();
+      liveInsight.textContent = insightText();
+      radarArea.querySelectorAll('.tool-node').forEach(n=>n.remove());
+      getFilteredTools().forEach(tool=>{
+        const [x,y] = tool.positions[state.axis];
+        const node = document.createElement('button');
+        node.className = 'tool-node'+(state.selected===tool.name?' active':'');
+        node.style.left = x+'%'; node.style.top = (100-y)+'%';
+        node.style.width = tool.size+'px'; node.style.height = tool.size+'px';
+        node.style.background = tool.color;
+        node.innerHTML = `<span>${tool.icon} ${tool.name}</span>`;
+        node.setAttribute('aria-label', tool.name);
+        node.onclick = ()=>openDetail(tool.name);
+        radarArea.appendChild(node);
+      });
+    }
+
+    function openDetail(name){
+      state.selected = name;
+      renderRadar();
+      const t = toolData.find(x=>x.name===name);
+      detailPlaceholder.style.display = 'none';
+      detailPanel.style.display = 'block';
+      detailPanel.innerHTML = `
+        <div class="detail-header">
+          <div class="detail-icon" style="background:${t.color}">${t.icon}</div>
+          <div>
+            <h3 style="margin:0">${t.name}</h3>
+            <div class="small">${t.category} · ${t.cost} · ${t.summary}</div>
+            <div class="badge-row">
+              <span class="badge">Impacto: ${t.impact}</span>
+              <span class="badge">Accesibilidad: ${t.access}</span>
+              <span class="badge">Privacidad: ${t.privacy}</span>
+            </div>
+          </div>
+        </div>
+        <details open>
+          <summary>Fortalezas pedagógicas</summary>
+          <ul>${t.strengths.map(s=>`<li>${s}</li>`).join('')}</ul>
+        </details>
+        <details>
+          <summary>Debilidades y riesgos</summary>
+          <ul>${t.risks.map(s=>`<li>${s}</li>`).join('')}</ul>
+        </details>
+        <details>
+          <summary>Cuándo conviene usarla</summary>
+          <p><strong>Mejor para:</strong> ${t.best}</p>
+          <p><strong>Conviene evitarla cuando:</strong> ${t.avoid}</p>
+          <p><strong>Alternativas cercanas:</strong> ${t.alternatives.join(', ')}.</p>
+        </details>
+        <details>
+          <summary>Preguntas para reflexionar</summary>
+          <ul>
+            <li>¿Qué mediación habilita esta herramienta que no conseguiría con otra?</li>
+            <li>¿Qué costo de tiempo, atención o privacidad introduce?</li>
+            <li>¿Cómo la combinaría con una capa asincrónica o de documentación?</li>
+          </ul>
+        </details>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn btn-secondary" onclick="toggleCompare('${escapeSingle(t.name)}')">Comparar</button>
+          <button class="btn btn-primary" onclick="toggleStrategy('${escapeSingle(t.name)}')">Agregar a mi estrategia</button>
+        </div>`;
+    }
+
+    function escapeSingle(s){ return s.replace(/'/g,"\\'"); }
+
+    function toggleCompare(name){
+      const idx = state.compare.indexOf(name);
+      if(idx>=0) state.compare.splice(idx,1);
+      else {
+        if(state.compare.length>=4) state.compare.shift();
+        state.compare.push(name);
+      }
+      renderCompare();
+    }
+    window.toggleCompare = toggleCompare;
+
+    function toggleStrategy(name){
+      const idx = state.strategy.indexOf(name);
+      if(idx>=0) state.strategy.splice(idx,1); else state.strategy.push(name);
+      renderStrategy();
+    }
+    window.toggleStrategy = toggleStrategy;
+
+    function renderCompare(){
+      const box = document.getElementById('compareGrid');
+      const empty = document.getElementById('compareEmpty');
+      const debateBox = document.getElementById('debateBox');
+      box.innerHTML = '';
+      if(!state.compare.length){ empty.style.display='block'; debateBox.innerHTML=''; return; }
+      empty.style.display='none';
+      state.compare.forEach(name=>{
+        const t = toolData.find(x=>x.name===name);
+        const card = document.createElement('div');
+        card.className='compare-card';
+        card.innerHTML = `
+          <h4>${t.icon} ${t.name}</h4>
+          <div class="metric"><span>Costo</span><strong>${t.cost}</strong></div>
+          <div class="metric"><span>Impacto</span><strong>${t.impact}</strong></div>
+          <div class="metric"><span>Umbral</span><strong>${t.entry}</strong></div>
+          <div class="metric"><span>Privacidad</span><strong>${t.privacy}</strong></div>
+          <div class="metric"><span>Accesibilidad</span><strong>${t.access}</strong></div>
+          <div class="metric"><span>Profundidad</span><strong>${t.depth}</strong></div>
+          <div class="metric"><span>Sincronía</span><strong>${t.sync}</strong></div>
+          <div class="metric"><span>Funcionalidad</span><strong>${t.functionality}</strong></div>
+          <button class="btn btn-secondary" style="margin-top:12px;width:100%" onclick="toggleCompare('${escapeSingle(t.name)}')">Quitar</button>`;
+        box.appendChild(card);
+      });
+      const first = toolData.find(x=>x.name===state.compare[0]);
+      debateBox.innerHTML = `
+        <div class="debate">
+          <div class="side pro">
+            <h4>Perspectiva A · “Sí la usaría”</h4>
+            <ul>
+              <li>Puede aportar <strong>${first.impact}</strong> si se la integra con mediación clara.</li>
+              <li>Tiene un nivel de acceso <strong>${first.access}</strong> y una curva <strong>${first.entry}</strong>.</li>
+              <li>Su mejor escenario es: ${first.best}</li>
+            </ul>
+          </div>
+          <div class="side con">
+            <h4>Perspectiva B · “La pondría en cuestión”</h4>
+            <ul>
+              ${first.risks.slice(0,3).map(r=>`<li>${r}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+        <div class="insight" style="margin-top:14px">Punto de tensión: comparar herramientas no es decidir “la mejor”, sino explicitar qué priorizás: accesibilidad, profundidad, privacidad, costo, control o autonomía.</div>`;
+    }
+
+    function renderStrategy(){
+      const stack = document.getElementById('strategyStack');
+      if(!state.strategy.length){ stack.innerHTML = '<div class="detail-placeholder">Todavía no agregaste herramientas a tu estrategia.</div>'; return; }
+      stack.innerHTML = '';
+      const selected = state.strategy.map(n=>toolData.find(t=>t.name===n));
+      const categoriesPresent = unique(selected.map(t=>t.category));
+      selected.forEach((t,i)=>{
+        const div = document.createElement('div');
+        div.className='layer';
+        div.innerHTML = `
+          <strong>${i+1}. ${t.icon} ${t.name}</strong>
+          <div class="small">${t.category} · ${t.summary}</div>
+          <div class="small" style="margin-top:8px"><strong>Aporta:</strong> ${t.strengths[0]}. <strong>Riesgo a cuidar:</strong> ${t.risks[0]}.</div>`;
+        stack.appendChild(div);
+      });
+      const analysis = document.createElement('div');
+      analysis.className='layer';
+      const missing = ['Plataformas','Videoconferencia','Discusión','Colaboración','Evaluación'].filter(c=>!categoriesPresent.includes(c));
+      analysis.innerHTML = `
+        <strong>Análisis de estrategia</strong>
+        <div class="small" style="margin-top:8px"><strong>Fortalezas:</strong> ${unique(selected.map(t=>t.strengths[0])).slice(0,3).join(' · ')}</div>
+        <div class="small" style="margin-top:8px"><strong>Vacios posibles:</strong> ${missing.length?missing.join(', '):'No se observan vacíos evidentes en las capas principales.'}</div>
+        <div class="small" style="margin-top:8px"><strong>Cuidado central:</strong> ${selected.map(t=>t.risks[0]).slice(0,2).join(' · ')}</div>`;
+      stack.appendChild(analysis);
+    }
+
+    function strategyText(){
+      if(!state.strategy.length) return 'Mi estrategia de herramientas\n\nAún no agregaste herramientas.';
+      const selected = state.strategy.map(n=>toolData.find(t=>t.name===n));
+      let txt = 'MI ESTRATEGIA DE HERRAMIENTAS\n\n';
+      selected.forEach((t,i)=>{
+        txt += `${i+1}. ${t.name} (${t.category})\n   - Aporta: ${t.strengths[0]}\n   - Riesgo a cuidar: ${t.risks[0]}\n   - Mejor para: ${t.best}\n\n`;
+      });
+      txt += 'Pregunta final: ¿mis herramientas se complementan o compiten entre sí?';
+      return txt;
+    }
+
+    function downloadText(filename, text){
+      const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function runRecommender(){
+      const context = document.getElementById('contextSelect').value;
+      const priority = document.getElementById('prioritySelect').value;
+      const budget = document.getElementById('budgetSelect').value;
+      const skill = document.getElementById('skillSelect').value;
+      const scored = toolData.map(t=>{
+        let score = 0;
+        if(budget==='gratuito' && (t.cost==='Gratuito' || t.cost==='Freemium')) score += 3;
+        if(budget==='medio' && t.cost!=='Pago') score += 2;
+        if(budget==='alto') score += 1;
+        if(skill==='principiante' && t.entry==='bajo') score += 3;
+        if(skill==='intermedio' && (t.entry==='medio' || t.entry==='bajo')) score += 2;
+        if(skill==='avanzado') score += 1;
+        if(context==='virtual' && (t.sync==='asincrónica' || t.category==='Plataformas' || t.category==='Discusión')) score += 2;
+        if(context==='hibrido' && ['Plataformas','Videoconferencia','Colaboración'].includes(t.category)) score += 2;
+        if(context==='presencial' && (t.category==='Contenido' || t.category==='Evaluación' || t.category==='Colaboración')) score += 2;
+        if(priority==='colaboracion' && ['Colaboración','Discusión'].includes(t.category)) score += 4;
+        if(priority==='pensamiento' && (t.depth==='alta' || t.category==='Discusión' || t.name==='ChatGPT' || t.name==='Claude')) score += 4;
+        if(priority==='evaluacion' && t.category==='Evaluación') score += 4;
+        if(priority==='inclusion' && (t.access==='alta' || t.name==='Foros Moodle' || t.name==='Google Docs')) score += 4;
+        if(priority==='transmision' && (t.category==='Plataformas' || t.category==='Contenido')) score += 4;
+        return {...t, score};
+      }).sort((a,b)=>b.score-a.score).slice(0,5);
+      const container = document.getElementById('recommendResults');
+      container.innerHTML = scored.map((t,i)=>`
+        <div class="result-card">
+          <strong>${i+1}. ${t.icon} ${t.name}</strong>
+          <div class="small" style="margin-top:8px">Puntaje orientativo: <strong>${t.score}/15+</strong></div>
+          <div class="small" style="margin-top:8px">Se recomienda porque combina <strong>${t.summary.toLowerCase()}</strong></div>
+          <div class="small" style="margin-top:8px"><strong>Cuidado:</strong> ${t.risks[0]}</div>
+          <div style="margin-top:10px"><button class="btn btn-secondary" onclick="openDetail('${escapeSingle(t.name)}')">Abrir ficha</button></div>
+        </div>`).join('');
+    }
+    window.openDetail = openDetail;
+
+    function runAudit(){
+      const raw = document.getElementById('auditInput').value.split(',').map(s=>s.trim()).filter(Boolean);
+      const found = raw.map(r=>toolData.find(t=>t.name.toLowerCase()===r.toLowerCase())).filter(Boolean);
+      const unknown = raw.filter(r=>!toolData.some(t=>t.name.toLowerCase()===r.toLowerCase()));
+      const categoriesPresent = unique(found.map(f=>f.category));
+      const overload = found.length >= 6 ? 'ALTO' : found.length >= 4 ? 'MEDIO' : 'BAJO';
+      const depth = found.some(f=>f.depth==='alta') ? 'MEDIO-ALTO' : 'BAJO-MEDIO';
+      const integration = categoriesPresent.length <= 2 ? 'BAJA' : categoriesPresent.length <= 4 ? 'MEDIA' : 'ALTA';
+      const recommendations = [];
+      if(!found.some(f=>f.category==='Discusión')) recommendations.push('Agregar un espacio de discusión asincrónica para sostener pensamiento y participación.');
+      if(!found.some(f=>f.category==='Colaboración')) recommendations.push('Sumar una herramienta de co-construcción, no solo de distribución o encuentro.');
+      if(found.some(f=>['Instagram','TikTok','Twitter/X','Slack'].includes(f.name))) recommendations.push('Revisar privacidad, distracción y límites pedagógicos de herramientas sociales o de mensajería.');
+      if(found.length>5) recommendations.push('Simplificar el ecosistema: menos herramientas puede significar más claridad pedagógica.');
+      if(!recommendations.length) recommendations.push('La combinación parece razonable; ahora conviene revisar criterios de accesibilidad y acompañamiento.');
+      document.getElementById('auditOutput').textContent =
+`AUDITORÍA INICIAL
+
+Herramientas reconocidas: ${found.map(f=>f.name).join(', ') || 'ninguna'}
+Herramientas no reconocidas: ${unknown.join(', ') || 'ninguna'}
+Total: ${raw.length}
+Riesgo de sobrecarga: ${overload}
+Diversidad / integración: ${integration}
+Profundidad pedagógica estimada: ${depth}
+
+FORTALEZAS
+- ${found[0]?.strengths?.[0] || 'Todavía no hay datos suficientes para estimar fortalezas.'}
+- ${found[1]?.strengths?.[0] || 'Podés ampliar la combinación para tener una lectura más completa.'}
+
+RECOMENDACIONES
+- ${recommendations.join('\n- ')}`;
+    }
+
+    function renderCases(){
+      const grid = document.getElementById('caseGrid');
+      grid.innerHTML = cases.map(c=>`
+        <div class="case-card">
+          <div class="eyebrow" style="background:${c.color}15;color:${c.color}">Caso situado</div>
+          <h3 style="margin:14px 0 8px">${c.title}</h3>
+          <p class="small">${c.context}</p>
+          <details>
+            <summary>Estrategia de herramientas</summary>
+            <ul>${c.strategy.map(s=>`<li>${s}</li>`).join('')}</ul>
+          </details>
+          <details>
+            <summary>Lecciones aprendidas</summary>
+            <ul>${c.lessons.map(l=>`<li>${l}</li>`).join('')}</ul>
+          </details>
+        </div>`).join('');
+    }
+
+    function renderReflections(){
+      const box = document.getElementById('reflectionPrompts');
+      box.innerHTML = '';
+      reflections.forEach((r,i)=>{
+        const b = document.createElement('button');
+        b.className='chip'; b.textContent=`Pregunta ${i+1}`;
+        b.onclick = ()=>{ document.getElementById('reflectOutput').textContent = r; };
+        box.appendChild(b);
+      });
+    }
+
+    document.getElementById('clearCompareBtn').onclick = ()=>{state.compare=[]; renderCompare();};
+    document.getElementById('clearStrategyBtn').onclick = ()=>{state.strategy=[]; renderStrategy();};
+    document.getElementById('downloadStrategyBtn').onclick = ()=>downloadText('mi_estrategia_herramientas.txt', strategyText());
+    document.getElementById('runRecommenderBtn').onclick = runRecommender;
+    document.getElementById('runAuditBtn').onclick = runAudit;
+
+    renderControls();
+    renderRadar();
+    renderCompare();
+    renderStrategy();
+    renderCases();
+    renderReflections();
+  </script>
+</body>
+</html>
